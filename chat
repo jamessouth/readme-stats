@@ -1,0 +1,688 @@
+
+No, the default GITHUB_TOKEN cannot aggregate programming language data across an entire account because its permissions are strictly limited to the single repository running the workflow. [1] (/goto?url=CAESeQHEIkXXTXB-kbC97AsiXPa38EAIWCxmEoxdvDE61vgThnyWGcnKySxPA9um3KVVnh4uP4o5aPDQbVSELxyLHH_H82S5hNI1Y0s-I0Tb86OYcifVxDCRwiwuhKSYMh3zTgmzmz20ev8y35TOwXU2JMbADVAPioEf740)
+While it can query public endpoints for other public repositories just like an unauthenticated or general API request, it cannot list or read data from your private repositories or access account-wide private metadata. [1] (/goto?url=CAESawHEIkXXbTXhclfHPozKZGxEpuB8q6gHyDrWoBNBaQJo7LraUlMB5PtpYpIPx816bCpqP8BhcSQ5yzPCr7jFBQhNZXTC2ZZGpQNyo0us2HOTdY3Q37MwLNPmm__J_toQJuASZblXptuEHTw6), [2] (/goto?url=CAESbAHEIkXXu-MkjQMPb_OZ_0cOup4gIof0atFUIQOfvOqH-r6TZRjP84wiCioXiLoLWNA8-QYrpwtEhS4vuKBDdjMLNX0BqdNfBqOk241HxrrZLSeV_mNXbr_ao3MnH3ZFqa4J8RnZGrYmhD8j5Q), [3] (/goto?url=CAESeQHEIkXXTXB-kbC97AsiXPa38EAIWCxmEoxdvDE61vgThnyWGcnKySxPA9um3KVVnh4uP4o5aPDQbVSELxyLHH_H82S5hNI1Y0s-I0Tb86OYcifVxDCRwiwuhKSYMh3zTgmzmz20ev8y35TOwXU2JMbADVAPioEf740)
+
+Recommended Alternatives
+
+To pull language statistics across all repositories in a personal account or organization, replace GITHUB_TOKEN with one of these two methods: [1] (/goto?url=CAESgwEBxCJF17I2HOylGYHQSTSrE68vAGhwTgjs58cvlTrLhtpGHK6GkBuMI2hQDtA4r1gI3Quk3R5u3_c3vkY420A_05m1qhicbJ28xDwAGXV-XJ2FYj5A8UW5PXRGtNGNDYghCXS5_Befb1VL9W1moYm2YgJ6DW78LPBI1lKM0t5KML27LA)
+• Personal Access Token (PAT). Create a classic PAT with the repo scope (or a fine-grained PAT with Metadata: Read-only access across all repositories), save it as a repository secret (e.g., STATS_TOKEN), and pass it into your workflow step. [1] (/goto?url=CAESgAEBxCJF1zodrjl8ZIt8FWG_ekwYDaeElswYj4rQ5X-12v-qKT9cDL5sD-gGtgAr46tM-v7mc_bzpDOKqwRn0A8nrL1PHIcabvIr4Ls4rfnCjLLoUhP4IeJBpbw9wC8FzsD_yt7xLS_DqhfLQQwros3V5GyNTOs9jTBFhxtijVAw1A), [2] (/goto?url=CAESgwEBxCJF17I2HOylGYHQSTSrE68vAGhwTgjs58cvlTrLhtpGHK6GkBuMI2hQDtA4r1gI3Quk3R5u3_c3vkY420A_05m1qhicbJ28xDwAGXV-XJ2FYj5A8UW5PXRGtNGNDYghCXS5_Befb1VL9W1moYm2YgJ6DW78LPBI1lKM0t5KML27LA)
+• GitHub App Installation Token. For organizations, register a GitHub App with Metadata: Read-only permission, install it on the target repositories, and use actions/create-github-app-token inside your workflow to generate a short-lived token. [1] (/goto?url=CAESkAEBxCJF10z5R1F-b4HC0DXWWsNF_on8tdepHMRkaTvdVVhN0c7QkKCbGqXhAOYSnSSrU_9BG4s92QkUqQlH5RtvyZ2R9ds8NR7XVoUbRa7mNgviZ0SkCguN_dWOg43dEBpz880PYFgAoqjsxMKbbxITcjYRiCzS2HlVhrhBL9Y9NKUxbNcI_0jUG1jFmKvSiz4), [2] (/goto?url=CAESagHEIkXXpOm8NZ6M_L0iFtqBuCBjdsrh959Imeo8ZZTDFUNpxe-HzRC_qW876MYLHpMs__PXGg04FW94LPMOmn_QlMbTtLkqVApNwsy2PFu__6zAv-tfEHe4yjybQbGRehcNJypB65ovzs4), [3] (/goto?url=CAESdQHEIkXX2ADeOgs7otR1YzgJS2waV8mesVQ38FUM3Po4mmHlui5Kf3Pvj4qYVQAKlsCoEsyFZS7zPqNvUK7KqhFIw_7_ktH4BPA9pwWfLJw_hF-3JGU0lpuzU55fxONZdgKnNieKD_QBX0ZDGHa9BD6qA9MUkw)
+For more details on token scopes and authentication, see the GitHub Docs on GITHUB_TOKEN.
+If you'd like help setting up the workflow, let me know:
+• Whether you are aggregating for a personal user account or a GitHub organization
+• If you only need public repositories or both public and private
+I can share a complete YAML workflow example tailored to your setup.
+
+
+That makes total sense—those actions work without a custom Personal Access Token (PAT) because they only read your public repositories, or they pass the default github.token (secrets.GITHUB_TOKEN) behind the scenes. [1] (/goto?url=CAESeQHEIkXXj59-r74SJxOsJq5mDEMdHsXqhTiI5GO0OqSo8jEMTHWGU7D-JTCpAyGxjsnZmY6jx382eyZBn1Nha96aZBKpiG9A1DMxkObfNLRtHatRH1oJ5sH_mO1Mo4n5ddhhL3BqsOZGon74Sz9aqXqa4mC5ofnGYBo), [2] (/goto?url=CAESaAHEIkXXUoq7Gs0NwKRBim0JwZ9t5Kq5l452w8MLanrNghIvJ-Z7PuouAcQFWhGC_n5q4WZ7IZ74st_PkIDZeWnmdNeHA41heLO-G-lm_E03Fc58rPx4vKQQhMB9Q5G7BzEfe1zdAMk8), [3] (/goto?url=CAESawHEIkXXRdTNXam4nWrPAcileX2Qxi4JCl5Hc55UCQ5vTI9kRG1tE-UfTUY0msSJjHMdmdfYDW3sg9zR38vE9ZleYi11gRRS8nvNZx4mPjlmQC0PYpcTMkIB_L4rf_oStGReX8Jlf0B1ZCzy)
+Even though GITHUB_TOKEN is scoped to a single repository for write actions and private access, GitHub's REST and GraphQL APIs allow any valid token—or even unauthenticated requests—to read public metadata for any username.
+
+Why it worked without a PAT:
+
+• Public-Only Scope. Actions like GitHub Readme Stats Action query public endpoints (GET /users/{username}/repos and /languages) using your username. Because that data is public, it doesn't need special account-wide permissions.
+• Implicit GITHUB_TOKEN Fallback. Many third-party actions define token: ${{ github.token }} as the default input in their action.yml. You don't have to pass a token in your YAML, and the action still gets higher API rate limits than an unauthenticated request.
+• External Hosted Services. Some tools fetch the chart from a hosted backend (like a Vercel instance) that uses the service owner's own pool of API tokens to look up your public profile. [1] (/goto?url=CAESagHEIkXXMfVA6LSRYk3cymCubTu80uEsuc9I2txu_UaxzURjXjN4kFWjr_rN0Z7kIb7psqzpNQVFvLPxL69FwUM3uzVFF8ZlDZcgfPX8GLPdBusijbLMMe9NC6HdW3akEejN5WTx5QEbDhc), [2] (/goto?url=CAESeQHEIkXXj59-r74SJxOsJq5mDEMdHsXqhTiI5GO0OqSo8jEMTHWGU7D-JTCpAyGxjsnZmY6jx382eyZBn1Nha96aZBKpiG9A1DMxkObfNLRtHatRH1oJ5sH_mO1Mo4n5ddhhL3BqsOZGon74Sz9aqXqa4mC5ofnGYBo), [3] (/goto?url=CAESdQHEIkXXwqj7LxJpxEis3tvQVhLfboAswK8rfna0CumjeR11-ocONkZRqrsZO5aIONoEQ97oPXe7N9GgruQ0xyS74JggnCydQWmA2YTZt3vyD-2-SyXELZtDA_CUmcvfmqt9CL-JpssXRzFekOCgUYTQZn6qnw), [4] (/goto?url=CAESYwHEIkXXoBWyoVyWHm3NPAkma3Yqknot8fN6nWIpctFRaaE24El_dOIzJAU6QG9XM8JJNj1ESxuKpRtHgBKTjvJSLnKZhnQ4nmqg4Bjhg3gy5wZqJOK2SxTzNnwYAHSHdVFiww)
+
+What you lose without a PAT:
+
+• Private Repositories. Any code written in private repos is completely excluded from the language breakdown.
+• Organization Contributions. Commits made to private organization repositories won't show up unless you supply a PAT with repo and read:user scopes. [1] (/goto?url=CAESeQHEIkXXj59-r74SJxOsJq5mDEMdHsXqhTiI5GO0OqSo8jEMTHWGU7D-JTCpAyGxjsnZmY6jx382eyZBn1Nha96aZBKpiG9A1DMxkObfNLRtHatRH1oJ5sH_mO1Mo4n5ddhhL3BqsOZGon74Sz9aqXqa4mC5ofnGYBo)
+If you're looking to include private repositories in your stats or want to check how a specific action handles permissions, share the name of the action you used and I can show you how to configure it.
+
+
+Yes, you've nailed it—with one small tweak: the default GITHUB_TOKEN can actually pull public organization repositories too, as long as you query those organizations explicitly. [1] (/goto?url=CAESYAHEIkXXe2s56XIuRgdZBhXfIFaPfyo0IIXy1zkhGQBZhlJuqVOstVSiNPa30NeB2DWMkMy5ikOm3i6YSpz-wHyo0arpuYhDZzTSpynm6cOrXQXZzK2-KW4Ccvf0MDlsgA)
+The reason that second third-party action errored out is almost certainly because it tried to call an authenticated "current user" endpoint (like GET /user/repos or the GraphQL viewer query). Because GITHUB_TOKEN belongs to a bot installation rather than your personal user account, those user-specific endpoints reject it with a permissions error. [1] (/goto?url=CAESbAHEIkXXme8gIn3pyo8DRiJ8Rs9Jv0IFgQUKornv2ihlP1ItHpDY39rdg_ZA67xTtSElQly7PEDv46uCiZamgP0xImIsj_wDivOMhTkyP0UsO5s_LgzReOzzqq2uiH_WsxPUXqL3gy4j3cyUmQ), [2] (/goto?url=CAESbgHEIkXXgq_orEy76VRVrEKrYGegeh1AfrC-kSb8P7UzamGgD81tgHpvmQihVRuauswBcEuuwZr5r8sExQMMSsQM2JpgVFjCUBCHuQ3i1lVSl3rWy8a21zeMBtMU6l1VktOtPuaWk_JNKoQ7cBdU)
+When building your own script, here is the exact breakdown of what GITHUB_TOKEN can and cannot hit on the GitHub REST API:
+
+What GITHUB_TOKEN Can Do
+
+• Public Personal Repos: You can list all public repositories owned by your username via GET /users/{username}/repos.
+• Public Organization Repos: You can list public repositories for any organization you belong to via GET /orgs/{org}/repos. (You can even auto-discover your public org memberships first using GET /users/{username}/orgs).
+• Language Breakdowns: For every public repo returned above, GITHUB_TOKEN can freely read GET /repos/{owner}/{repo}/languages and commit the updated table back to the repository running the workflow. [1] (/goto?url=CAESYQHEIkXXAYrK6oKd6JvZqK_py7i8N3z6IlLPnxKM-QAP9sw-5GIIwUeBu1RK1CXG9mg-pArP6PX2zyNbyZA8oASC9YOuyyOxMwFshXFjufzgiiY99DFSoDuTAvULZXROkTI), [2] (/goto?url=CAESYAHEIkXXe2s56XIuRgdZBhXfIFaPfyo0IIXy1zkhGQBZhlJuqVOstVSiNPa30NeB2DWMkMy5ikOm3i6YSpz-wHyo0arpuYhDZzTSpynm6cOrXQXZzK2-KW4Ccvf0MDlsgA), [3] (/goto?url=CAESbAHEIkXXme8gIn3pyo8DRiJ8Rs9Jv0IFgQUKornv2ihlP1ItHpDY39rdg_ZA67xTtSElQly7PEDv46uCiZamgP0xImIsj_wDivOMhTkyP0UsO5s_LgzReOzzqq2uiH_WsxPUXqL3gy4j3cyUmQ), [4] (/goto?url=CAESbgHEIkXXgq_orEy76VRVrEKrYGegeh1AfrC-kSb8P7UzamGgD81tgHpvmQihVRuauswBcEuuwZr5r8sExQMMSsQM2JpgVFjCUBCHuQ3i1lVSl3rWy8a21zeMBtMU6l1VktOtPuaWk_JNKoQ7cBdU)
+
+What Requires a PAT (or GitHub App)
+
+• Private or Internal Repos: Any private personal repos or private/internal organization repos are invisible to GITHUB_TOKEN.
+• Authenticated Discovery (GET /user/repos): Calling the single endpoint that automatically bundles your personal, collaborator, and organization repos (both public and private) requires a Personal Access Token.
+• Contribution Filtering: If you want to filter out org repositories where you didn't actually write any code, checking user-specific commit authorship across orgs generally requires a PAT with read:user and repo scopes. [1] (/goto?url=CAESawHEIkXXINx_rRnyGueM399WpJH5agKS1Ig6NVC4OIopsEn9HtFWzzZ8kn9T9Riq8qWB_ND3Kf0xJyMvQxVKxeqLVCKvnA-P-rncxnadKY-2VqSFPaBT57VdjqfANkkD5kWDZWBWIV3Nx7CJ), [2] (/goto?url=CAESbAHEIkXXme8gIn3pyo8DRiJ8Rs9Jv0IFgQUKornv2ihlP1ItHpDY39rdg_ZA67xTtSElQly7PEDv46uCiZamgP0xImIsj_wDivOMhTkyP0UsO5s_LgzReOzzqq2uiH_WsxPUXqL3gy4j3cyUmQ), [3] (/goto?url=CAESbgHEIkXXgq_orEy76VRVrEKrYGegeh1AfrC-kSb8P7UzamGgD81tgHpvmQihVRuauswBcEuuwZr5r8sExQMMSsQM2JpgVFjCUBCHuQ3i1lVSl3rWy8a21zeMBtMU6l1VktOtPuaWk_JNKoQ7cBdU)
+If public personal and public org repos are all you care about, sticking with GITHUB_TOKEN and hitting the /users/{username}/repos and /orgs/{org}/repos endpoints is completely maintenance-free since you never have to rotate expiring tokens. [1] (/goto?url=CAESbgHEIkXXgq_orEy76VRVrEKrYGegeh1AfrC-kSb8P7UzamGgD81tgHpvmQihVRuauswBcEuuwZr5r8sExQMMSsQM2JpgVFjCUBCHuQ3i1lVSl3rWy8a21zeMBtMU6l1VktOtPuaWk_JNKoQ7cBdU)
+If you want a head start on building it, let me know:
+• Your preferred scripting language (Python, Node.js, Bash/jq, etc.)
+• Whether you want to include public org repos or stick strictly to personal repos
+I can put together a clean script and workflow file for you.
+
+
+
+Here is a clean, self-contained OCaml script along with the Dune configuration and GitHub Actions workflow to generate your JSON data.
+It uses cohttp-lwt-unix for asynchronous API requests and yojson for JSON parsing and output. It fetches all non-fork public repositories for the specified user (including pagination), pulls the byte counts from each repository's /languages endpoint, aggregates them, takes the top N, and groups the remainder into "Other".
+
+1. Project Setup (dune-project and dune)
+
+Create a dune-project file in your repository root:
+lisp
+(lang dune 3.14)
+(name lang_stats)
+Use code with caution.
+Create a dune file in the same directory:
+lisp
+(executable
+ (name lang_stats)
+ (libraries cohttp-lwt-unix lwt.unix yojson))
+Use code with caution.
+(Note: Ensure you have cohttp-lwt-unix and yojson installed via opam install cohttp-lwt-unix yojson if testing locally).
+
+2. The OCaml Script (lang_stats.ml)
+
+ocaml
+open Lwt.Syntax
+
+(* Helper to perform authenticated GitHub GET requests *)
+let github_get token url =
+  let headers =
+    Cohttp.Header.of_list
+      [
+        ("Authorization", "Bearer " ^ token);
+        ("User-Agent", "ocaml-lang-stats-action");
+        ("Accept", "application/vnd.github+json");
+      ]
+  in
+  let* resp, body = Cohttp_lwt_unix.Client.get ~headers (Uri.of_string url) in
+  let status = Cohttp.Response.status resp |> Cohttp.Code.code_of_status in
+  let* body_str = Cohttp_lwt.Body.to_string body in
+  if status >= 200 && status < 300 then Lwt.return (Yojson.Basic.from_string body_str)
+  else Lwt.fail_with (Printf.sprintf "GitHub API error (%d) on %s: %s" status url body_str)
+
+(* Fetch all public, non-fork repos for a user with pagination *)
+let fetch_user_repos token user =
+  let rec loop page acc =
+    let url =
+      Printf.sprintf "https://github.com"
+        user page
+    in
+    let* json = github_get token url in
+    match json with
+    | `List [] -> Lwt.return acc
+    | `List items ->
+        let open Yojson.Basic.Util in
+        let repo_names =
+          items
+          |> List.filter (fun repo -> not (repo |> member "fork" |> to_bool))
+          |> List.map (fun repo -> repo |> member "full_name" |> to_string)
+        in
+        loop (page + 1) (acc @ repo_names)
+    | _ -> Lwt.fail_with "Unexpected JSON format from /repos endpoint"
+  in
+  loop 1 []
+
+(* Fetch language byte counts for a single repo and update the hash table *)
+let aggregate_repo_langs token tbl full_name =
+  let url = Printf.sprintf "https://github.com" full_name in
+  let* json = github_get token url in
+  let open Yojson.Basic.Util in
+  (match json with
+  | `Assoc langs ->
+      List.iter
+        (fun (lang, bytes_json) ->
+          let bytes = to_int bytes_json in
+          let current = Option.value (Hashtbl.find_opt tbl lang) ~default:0 in
+          Hashtbl.replace tbl lang (current + bytes))
+        langs
+  | _ -> ());
+  Lwt.return_unit
+
+(* Sort languages, slice top N, and lump the rest into "Other" *)
+let build_summary tbl top_n total_repos =
+  let sorted =
+    Hashtbl.to_seq tbl |> List.of_seq
+    |> List.sort (fun (_, a) (_, b) -> compare b a)
+  in
+  let total_bytes = List.fold_left (fun acc (_, b) -> acc + b) 0 sorted in
+  let rec split n lst top_acc other_bytes =
+    match lst with
+    | [] -> (List.rev top_acc, other_bytes)
+    | (lang, bytes) :: rest when n > 0 ->
+        split (n - 1) rest ((lang, bytes) :: top_acc) other_bytes
+    | (_, bytes) :: rest -> split 0 rest top_acc (other_bytes + bytes)
+  in
+  let top_langs, other_bytes = split top_n sorted [] 0 in
+  let final_langs =
+    if other_bytes > 0 then top_langs @ [ ("Other", other_bytes) ] else top_langs
+  in
+  let lang_json =
+    List.map
+      (fun (lang, bytes) ->
+        let pct =
+          if total_bytes = 0 then 0.0
+          else Float.round (float_of_int bytes /. float_of_int total_bytes *. 10000.0) /. 100.0
+        in
+        `Assoc
+          [
+            ("language", `String lang);
+            ("bytes", `Int bytes);
+            ("percentage", `Float pct);
+          ])
+      final_langs
+  in
+  `Assoc
+    [
+      ("total_repos_scanned", `Int total_repos);
+      ("total_bytes", `Int total_bytes);
+      ("languages", `List lang_json);
+    ]
+
+let main () =
+  if Array.length Sys.argv < 4 then (
+    prerr_endline "Usage: lang_stats <user> <token> <top_n>";
+    exit 1);
+  let user = Sys.argv.(1) in
+  let token = Sys.argv.(2) in
+  let top_n = int_of_string Sys.argv.(3) in
+
+  let* repos = fetch_user_repos token user in
+  let tbl = Hashtbl.create 32 in
+  (* Fetch language stats concurrently across all repos *)
+  let* () = Lwt_list.iter_p (aggregate_repo_langs token tbl) repos in
+  let summary = build_summary tbl top_n (List.length repos) in
+  print_endline (Yojson.Basic.pretty_to_string summary);
+  Lwt.return_unit
+
+let () = Lwt_main.run (main ())
+Use code with caution.
+
+3. Example JSON Output
+
+Running the binary outputs clean JSON ready to be piped into a file or passed as a step output to another action:
+json
+{
+  "total_repos_scanned": 14,
+  "total_bytes": 482910,
+  "languages": [
+    {
+      "language": "OCaml",
+      "bytes": 241455,
+      "percentage": 50.0
+    },
+    {
+      "language": "Rust",
+      "bytes": 144873,
+      "percentage": 30.0
+    },
+    {
+      "language": "Other",
+      "bytes": 96582,
+      "percentage": 20.0
+    }
+  ]
+}
+Use code with caution.
+
+4. Wiring it into GitHub Actions
+
+To pass this JSON directly to a downstream action in your workflow, write it to GITHUB_OUTPUT using a multiline delimiter:
+yaml
+jobs:
+  generate-stats:
+    runs-on: ubuntu-latest
+    outputs:
+      lang_json: ${{ steps.run-ocaml.outputs.stats }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up OCaml
+        uses: ocaml/setup-ocaml@v3
+        with:
+          ocaml-compiler: 5.2.x
+
+      - name: Install dependencies and build
+        run: |
+          opam install -y dune cohttp-lwt-unix yojson
+          opam exec -- dune build
+
+      - name: Run Language Stats
+        id: run-ocaml
+        run: |
+          JSON_OUT=$(opam exec -- dune exec ./lang_stats.exe -- "${{ github.repository_owner }}" "${{ secrets.GITHUB_TOKEN }}" 5)
+          {
+            echo "stats<<EOF"
+            echo "$JSON_OUT"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+Use code with caution.
+If you'd like to expand on this next, let me know if you want to:
+• Package this as a reusable Docker/Composite Action so you don't have to compile OCaml dependencies on every workflow run
+• Include public organization repositories or ignore specific languages (like HTML, Shell, or Makefile)
+
+
+
+Here is how both parts work, followed by the updated OCaml implementation that handles token capability auto-detection, org toggles, ignored/forced-other lists, and detailed "Other" breakdowns.
+
+1. Packaging Options (Docker vs. Composite Action)
+
+To avoid compiling OCaml and opam dependencies from scratch on every workflow run, you have two ways to package this into a reusable action.yml:
+• Docker Container Action (Recommended): You write a Dockerfile (based on ocaml/opam) that builds the standalone binary once when you publish a release or build the image. When used in a workflow, GitHub pulls the pre-built container and executes the binary in seconds. (Note: Docker actions only run on ubuntu-latest runners).
+• Composite Action: Runs directly on the host runner via shell steps. While it works on macOS/Windows runners too, it has to run ocaml/setup-ocaml and opam install every time unless you wire up actions/cache for the ~/.opam directory.
+
+2. Token Auto-Detection & New Features
+
+To let the script automatically pull public + private repos when given a PAT, or fall back to public-only repos when given the default GITHUB_TOKEN:
+1. The script probes GET https://github.com with the provided token.
+2. If it returns 200 OK (PAT): It knows it has user-level authentication and queries GET /user/repos?affiliation=owner (which returns both public and private personal repos). If include_orgs is true, it simply changes affiliation=owner,organization_member.
+3. If it returns 401 or 403 (Default GITHUB_TOKEN): It automatically falls back to GET /users/{user}/repos for public personal repos, and if include_orgs is true, fetches GET /users/{user}/orgs and pulls GET /orgs/{org}/repos for each public org.
+(Note: I also fixed the API base URLs in the previous snippet from https://github.com to https://github.com.)
+
+3. Updated OCaml Code (lang_stats.ml)
+
+ocaml
+open Lwt.Syntax
+
+(* Helper to perform GitHub GET requests and return (status_code, body_string) *)
+let github_get_raw token url =
+  let headers =
+    Cohttp.Header.of_list
+      [
+        ("Authorization", "Bearer " ^ token);
+        ("User-Agent", "ocaml-lang-stats-action");
+        ("Accept", "application/vnd.github+json");
+      ]
+  in
+  let* resp, body = Cohttp_lwt_unix.Client.get ~headers (Uri.of_string url) in
+  let status = Cohttp.Response.status resp |> Cohttp.Code.code_of_status in
+  let* body_str = Cohttp_lwt.Body.to_string body in
+  Lwt.return (status, body_str)
+
+let github_get_json token url =
+  let* status, body_str = github_get_raw token url in
+  if status >= 200 && status < 300 then
+    Lwt.return (Yojson.Basic.from_string body_str)
+  else
+    Lwt.fail_with
+      (Printf.sprintf "GitHub API error (%d) on %s: %s" status url body_str)
+
+(* Check if token is a PAT (can access /user) vs default GITHUB_TOKEN *)
+let is_user_token token =
+  let* status, _ = github_get_raw token "https://github.com" in
+  Lwt.return (status >= 200 && status < 300)
+
+(* Generic paginated fetcher for repository full_names (filtering out forks) *)
+let fetch_paginated_repos token base_url =
+  let sep = if String.contains base_url '?' then "&" else "?" in
+  let rec loop page acc =
+    let url = Printf.sprintf "%s%sper_page=100&page=%d" base_url sep page in
+    let* json = github_get_json token url in
+    match json with
+    | `List [] -> Lwt.return acc
+    | `List items ->
+        let open Yojson.Basic.Util in
+        let repo_names =
+          items
+          |> List.filter (fun repo -> not (repo |> member "fork" |> to_bool))
+          |> List.map (fun repo -> repo |> member "full_name" |> to_string)
+        in
+        loop (page + 1) (acc @ repo_names)
+    | _ -> Lwt.fail_with ("Unexpected JSON format from " ^ url)
+  in
+  loop 1 []
+
+(* Fetch public org logins for a user (used when falling back to GITHUB_TOKEN) *)
+let fetch_user_orgs token user =
+  let url = Printf.sprintf "https://github.com" user in
+  let* json = github_get_json token url in
+  match json with
+  | `List items ->
+      let open Yojson.Basic.Util in
+      Lwt.return (List.map (fun org -> org |> member "login" |> to_string) items)
+  | _ -> Lwt.return []
+
+(* Discover all target repos based on token capabilities and include_orgs flag *)
+let discover_repos token user include_orgs =
+  let* has_pat = is_user_token token in
+  if has_pat then
+    let affiliation =
+      if include_orgs then "owner,organization_member" else "owner"
+    in
+    let url =
+      Printf.sprintf "https://github.com"
+        affiliation
+    in
+    fetch_paginated_repos token url
+  else
+    let user_url = Printf.sprintf "https://github.com" user in
+    let* user_repos = fetch_paginated_repos token user_url in
+    if not include_orgs then Lwt.return user_repos
+    else
+      let* orgs = fetch_user_orgs token user in
+      let* org_repos_lists =
+        Lwt_list.map_p
+          (fun org ->
+            let org_url =
+              Printf.sprintf "https://github.com" org
+            in
+            fetch_paginated_repos token org_url)
+          orgs
+      in
+      let all = user_repos @ List.flatten org_repos_lists in
+      Lwt.return (List.sort_uniq String.compare all)
+
+(* Fetch language byte counts for a single repo, skipping ignored languages *)
+let aggregate_repo_langs token ignore_set tbl full_name =
+  let url = Printf.sprintf "https://github.com" full_name in
+  let* json = github_get_json token url in
+  let open Yojson.Basic.Util in
+  (match json with
+  | `Assoc langs ->
+      List.iter
+        (fun (lang, bytes_json) ->
+          let key = String.lowercase_ascii lang in
+          if not (List.mem key ignore_set) then (
+            let bytes = to_int bytes_json in
+            let current = Option.value (Hashtbl.find_opt tbl lang) ~default:0 in
+            Hashtbl.replace tbl lang (current + bytes)))
+        langs
+  | _ -> ());
+  Lwt.return_unit
+
+let calc_pct bytes total =
+  if total = 0 then 0.0
+  else
+    Float.round (float_of_int bytes /. float_of_int total *. 10000.0) /. 100.0
+
+(* Build final JSON with top N, forced-other, and detailed "Other" breakdown *)
+let build_summary tbl top_n force_other_set total_repos =
+  let all_langs = Hashtbl.to_seq tbl |> List.of_seq in
+  let total_bytes = List.fold_left (fun acc (_, b) -> acc + b) 0 all_langs in
+
+  (* Separate languages forced straight to "Other" from candidates for Top N *)
+  let forced_other, candidates =
+    List.partition
+      (fun (lang, _) -> List.mem (String.lowercase_ascii lang) force_other_set)
+      all_langs
+  in
+  let sorted_candidates =
+    List.sort (fun (_, a) (_, b) -> compare b a) candidates
+  in
+
+  let rec split n lst top_acc overflow_acc =
+    match lst with
+    | [] -> (List.rev top_acc, overflow_acc)
+    | item :: rest when n > 0 -> split (n - 1) rest (item :: top_acc) overflow_acc
+    | item :: rest -> split 0 rest top_acc (item :: overflow_acc)
+  in
+  let top_langs, overflow_langs = split top_n sorted_candidates [] [] in
+
+  (* Combine overflow + forced-other, sorted descending by bytes *)
+  let all_other =
+    overflow_langs @ forced_other
+    |> List.sort (fun (_, a) (_, b) -> compare b a)
+  in
+  let other_bytes = List.fold_left (fun acc (_, b) -> acc + b) 0 all_other in
+
+  let top_json =
+    List.map
+      (fun (lang, bytes) ->
+        `Assoc
+          [
+            ("language", `String lang);
+            ("bytes", `Int bytes);
+            ("percentage", `Float (calc_pct bytes total_bytes));
+          ])
+      top_langs
+  in
+
+  let final_json =
+    if other_bytes > 0 then
+      let breakdown_json =
+        List.map
+          (fun (lang, bytes) ->
+            `Assoc
+              [
+                ("language", `String lang);
+                ("bytes", `Int bytes);
+                ("percentage", `Float (calc_pct bytes total_bytes));
+              ])
+          all_other
+      in
+      let other_entry =
+        `Assoc
+          [
+            ("language", `String "Other");
+            ("bytes", `Int other_bytes);
+            ("percentage", `Float (calc_pct other_bytes total_bytes));
+            ("breakdown", `List breakdown_json);
+          ]
+      in
+      top_json @ [ other_entry ]
+    else top_json
+  in
+
+  `Assoc
+    [
+      ("total_repos_scanned", `Int total_repos);
+      ("total_bytes", `Int total_bytes);
+      ("languages", `List final_json);
+    ]
+
+(* Parse comma-separated CLI strings into lowercase lists *)
+let parse_csv_list str =
+  if String.trim str = "" then []
+  else
+    String.split_on_char ',' str
+    |> List.map (fun s -> s |> String.trim |> String.lowercase_ascii)
+    |> List.filter (fun s -> s <> "")
+
+let main () =
+  if Array.length Sys.argv < 7 then (
+    prerr_endline
+      "Usage: lang_stats <user> <token> <top_n> <include_orgs:true|false> <straight_to_other_csv> <ignore_csv>";
+    exit 1);
+  let user = Sys.argv.(1) in
+  let token = Sys.argv.(2) in
+  let top_n = int_of_string Sys.argv.(3) in
+  let include_orgs = bool_of_string (String.lowercase_ascii Sys.argv.(4)) in
+  let force_other_set = parse_csv_list Sys.argv.(5) in
+  let ignore_set = parse_csv_list Sys.argv.(6) in
+
+  let* repos = discover_repos token user include_orgs in
+  let tbl = Hashtbl.create 32 in
+  let* () = Lwt_list.iter_p (aggregate_repo_langs token ignore_set tbl) repos in
+  let summary = build_summary tbl top_n force_other_set (List.length repos) in
+  print_endline (Yojson.Basic.pretty_to_string summary);
+  Lwt.return_unit
+
+let () = Lwt_main.run (main ())
+Use code with caution.
+
+4. Example CLI Call & JSON Output
+
+Command:
+bash
+./lang_stats.exe "my-username" "$TOKEN" 2 true "Shell,Makefile" "HTML,CSS"
+Use code with caution.
+(Case-insensitive matching is used for the CSV lists, so "html,css" and "HTML,CSS" both work).
+Output:
+json
+{
+  "total_repos_scanned": 18,
+  "total_bytes": 500000,
+  "languages": [
+    {
+      "language": "OCaml",
+      "bytes": 300000,
+      "percentage": 60.0
+    },
+    {
+      "language": "Rust",
+      "bytes": 125000,
+      "percentage": 25.0
+    },
+    {
+      "language": "Other",
+      "bytes": 75000,
+      "percentage": 15.0,
+      "breakdown": [
+        {
+          "language": "Python",
+          "bytes": 45000,
+          "percentage": 9.0
+        },
+        {
+          "language": "Shell",
+          "bytes": 20000,
+          "percentage": 4.0
+        },
+        {
+          "language": "Makefile",
+          "bytes": 10000,
+          "percentage": 2.0
+        }
+      ]
+    }
+  ]
+}
+Use code with caution.
+Would you like me to put together the Dockerfile and action.yml so you can host this as a standalone Docker GitHub Action and call it cleanly with uses: in your workflows?
+
+
+
+Here is the complete setup to develop locally with a dedicated opam switch and package the tool as a self-contained Docker GitHub Action.
+
+Part 1: Local Development Setup (opam Switch)
+
+Once you've created your empty repo on GitHub and cloned it locally (cd your-repo), follow these steps to create an isolated local opam switch inside that folder (similar to a Python venv):
+1. Create a local switch with OCaml 5.2.0:bash
+opam switch create . 5.2.0 --no-install
+Use code with caution.
+(The . tells opam to store the switch in a local _opam/ folder inside your repo. Make sure to add _opam/ and _build/ to your .gitignore!)
+2. Activate the switch in your current terminal:bash
+eval $(opam env)
+Use code with caution.
+3. Install the required packages (including ocaml-lsp-server and ocamlformat for editor support):bash
+opam install -y dune cohttp-lwt-unix yojson ocaml-lsp-server ocamlformat
+Use code with caution.
+4. Verify your build locally:
+Once you place dune-project, dune, and lang_stats.ml into your repo root, test compiling and running it:bash
+dune build
+dune exec ./lang_stats.exe -- "your-username" "ghp_your_token" 5 true "Shell,Makefile" "HTML,CSS"
+Use code with caution.
+
+Part 2: Docker GitHub Action Files
+
+To turn your repository into a reusable Docker Action, add these three files to your repo root alongside dune-project, dune, and lang_stats.ml:
+
+1. entrypoint.sh
+
+GitHub Actions passes action.yml inputs as positional CLI arguments to the container's ENTRYPOINT. This wrapper runs your binary and captures its JSON output into $GITHUB_OUTPUT:
+bash
+#!/bin/sh -l
+set -e
+
+JSON_OUT=$(/usr/local/bin/lang_stats "$1" "$2" "$3" "$4" "$5" "$6")
+
+{
+  echo "stats<<EOF"
+  echo "$JSON_OUT"
+  echo "EOF"
+} >> "$GITHUB_OUTPUT"
+Use code with caution.
+Make it executable locally before committing:
+bash
+chmod +x entrypoint.sh
+Use code with caution.
+
+2. Dockerfile
+
+Uses the official ocaml/opam image to compile the binary, then copies just the executable into a lightweight Alpine runtime image (note that cohttp-lwt-unix needs ca-certificates and gmp/libev if linked dynamically, so we install ca-certificates and gmp in the runtime stage):
+dockerfile
+FROM ocaml/opam:alpine-ocaml-5.2 AS builder
+
+# Install system dependencies needed by cohttp/ssl
+RUN sudo apk add --no-cache gmp-dev openssl-dev m4 perl
+
+WORKDIR /app
+RUN opam install -y dune cohttp-lwt-unix yojson
+
+COPY dune-project dune lang_stats.ml ./
+RUN eval $(opam env) && dune build --release
+
+# Lightweight runtime stage
+FROM alpine:3.20
+RUN apk add --no-cache ca-certificates gmp openssl
+
+COPY --from=builder /app/_build/default/lang_stats.exe /usr/local/bin/lang_stats
+COPY entrypoint.sh /entrypoint.sh
+
+ENTRYPOINT ["/entrypoint.sh"]
+Use code with caution.
+(Note: Because cohttp-lwt-unix uses conduit-lwt-unix / ssl under the hood when talking to https://github.com, make sure ssl or tls-lwt is available in your opam install list if cohttp-lwt-unix doesn't pull it in automatically—adding tls-lwt or ssl to opam install ensures HTTPS works out of the box).
+
+3. action.yml
+
+Defines the inputs, outputs, and points GitHub to your Dockerfile:
+yaml
+name: 'OCaml GitHub Language Stats'
+description: 'Aggregates repository programming language statistics into JSON'
+inputs:
+  user:
+    description: 'GitHub username to scan'
+    required: true
+  token:
+    description: 'GITHUB_TOKEN (public repos) or PAT (public + private repos)'
+    required: true
+  top_n:
+    description: 'Number of top languages to display before lumping into Other'
+    required: false
+    default: '5'
+  include_orgs:
+    description: 'Whether to include organization repositories (true/false)'
+    required: false
+    default: 'false'
+  straight_to_other:
+    description: 'Comma-separated list of languages to force into Other'
+    required: false
+    default: ''
+  ignore:
+    description: 'Comma-separated list of languages to completely exclude'
+    required: false
+    default: ''
+outputs:
+  stats:
+    description: 'JSON string containing total bytes, repo count, and language breakdown'
+runs:
+  using: 'docker'
+  image: 'Dockerfile'
+  args:
+    - ${{ inputs.user }}
+    - ${{ inputs.token }}
+    - ${{ inputs.top_n }}
+    - ${{ inputs.include_orgs }}
+    - ${{ inputs.straight_to_other }}
+    - ${{ inputs.ignore }}
+Use code with caution.
+
+Part 3: Using Your Action in Any Workflow
+
+Once you push this repo to GitHub (e.g., your-user/ocaml-lang-stats@v1), you can call it from any workflow and pass the JSON output to subsequent steps:
+yaml
+jobs:
+  lang-stats:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Gather Language Stats
+        id: stats
+        uses: your-user/ocaml-lang-stats@main
+        with:
+          user: ${{ github.repository_owner }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+          top_n: '5'
+          include_orgs: 'true'
+          straight_to_other: 'Shell,Makefile,Dockerfile'
+          ignore: 'HTML,CSS'
+
+      - name: Use JSON in Downstream Step
+        run: |
+          echo '${{ steps.stats.outputs.stats }}' | jq .
+Use code with caution.
+(Quick reminder: double-check lines 19, 31, 46, 61, 69, and 81 of lang_stats.ml to ensure the base URL is https://github.com rather than https://github.com so API calls hit the REST endpoints properly!)
+If you run into any linker or SSL dependency hiccups when running docker build, paste the error message here and I can help adjust the Dockerfile packages.
+
+
+

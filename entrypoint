@@ -1,0 +1,12 @@
+
+#!/bin/sh -l
+set -e
+
+JSON_OUT=$(/usr/local/bin/lang_stats "$1" "$2" "$3" "$4" "$5" "$6")
+
+{
+  echo "stats<<EOF"
+  echo "$JSON_OUT"
+  echo "EOF"
+} >> "$GITHUB_OUTPUT"
+

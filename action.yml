@@ -1,0 +1,40 @@
+
+name: 'OCaml GitHub Language Stats'
+description: 'Aggregates repository programming language statistics into JSON'
+inputs:
+  user:
+    description: 'GitHub username to scan'
+    required: true
+  token:
+    description: 'GITHUB_TOKEN (public repos) or PAT (public + private repos)'
+    required: true
+  top_n:
+    description: 'Number of top languages to display before lumping into Other'
+    required: false
+    default: '5'
+  include_orgs:
+    description: 'Whether to include organization repositories (true/false)'
+    required: false
+    default: 'false'
+  straight_to_other:
+    description: 'Comma-separated list of languages to force into Other'
+    required: false
+    default: ''
+  ignore:
+    description: 'Comma-separated list of languages to completely exclude'
+    required: false
+    default: ''
+outputs:
+  stats:
+    description: 'JSON string containing total bytes, repo count, and language breakdown'
+runs:
+  using: 'docker'
+  image: 'Dockerfile'
+  args:
+    - ${{ inputs.user }}
+    - ${{ inputs.token }}
+    - ${{ inputs.top_n }}
+    - ${{ inputs.include_orgs }}
+    - ${{ inputs.straight_to_other }}
+    - ${{ inputs.ignore }}
+

@@ -1,0 +1,20 @@
+
+jobs:
+  lang-stats:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Gather Language Stats
+        id: stats
+        uses: your-user/ocaml-lang-stats@main
+        with:
+          user: ${{ github.repository_owner }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+          top_n: '5'
+          include_orgs: 'true'
+          straight_to_other: 'Shell,Makefile,Dockerfile'
+          ignore: 'HTML,CSS'
+
+      - name: Use JSON in Downstream Step
+        run: |
+          echo '${{ steps.stats.outputs.stats }}' | jq .
+
