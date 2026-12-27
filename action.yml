@@ -1,40 +1,85 @@
+name: "Top Languages Stats"
+description: "Generate a custom language breakdown across your GitHub repositories"
 
-name: 'OCaml GitHub Language Stats'
-description: 'Aggregates repository programming language statistics into JSON'
 inputs:
   user:
-    description: 'GitHub username to scan'
-    required: true
+    description: "GitHub username to analyze"
+    required: false
+    default: ${{ github.repository_owner }}
   token:
-    description: 'GITHUB_TOKEN (public repos) or PAT (public + private repos)'
-    required: true
+    description: "GitHub token (defaults to GITHUB_TOKEN; pass a PAT to include private repos)"
+    required: false
+    default: ${{ github.token }}
   top_n:
-    description: 'Number of top languages to display before lumping into Other'
+    description: "Number of top languages to display before grouping into Other"
     required: false
-    default: '5'
+    default: "5"
   include_orgs:
-    description: 'Whether to include organization repositories (true/false)'
+    description: "Include organization repositories"
     required: false
-    default: 'false'
+    default: "false"
+  include_forks:
+    description: "Include forked repositories"
+    required: false
+    default: "false"
+  include_archived:
+    description: "Include archived repositories"
+    required: false
+    default: "false"
+  only_repos:
+    description: "Comma-separated allowlist of repositories (repo or owner/repo)"
+    required: false
+    default: ""
+  exclude_repos:
+    description: "Comma-separated blacklist of repositories to skip"
+    required: false
+    default: ""
   straight_to_other:
-    description: 'Comma-separated list of languages to force into Other'
+    description: "Comma-separated languages forced into the Other bucket"
     required: false
-    default: ''
+    default: ""
   ignore:
-    description: 'Comma-separated list of languages to completely exclude'
+    description: "Comma-separated languages to exclude completely"
     required: false
-    default: ''
-outputs:
-  stats:
-    description: 'JSON string containing total bytes, repo count, and language breakdown'
-runs:
-  using: 'docker'
-  image: 'Dockerfile'
-  args:
-    - ${{ inputs.user }}
-    - ${{ inputs.token }}
-    - ${{ inputs.top_n }}
-    - ${{ inputs.include_orgs }}
-    - ${{ inputs.straight_to_other }}
-    - ${{ inputs.ignore }}
+    default: ""
 
+outputs:
+  json:
+    description: "JSON summary of language byte counts and percentages"
+    value: ${{ steps.run-stats.outputs.json }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Run readme_stats
+      id: run-stats
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ inputs.token }}
+        INPUT_USER: ${{ inputs.user }}
+        INPUT_TOP_N: ${{ inputs.top_n }}
+        INPUT_INCLUDE_ORGS: ${{ inputs.include_orgs }}
+        INPUT_INCLUDE_FORKS: ${{ inputs.include_forks }}
+        INPUT_INCLUDE_ARCHIVED: ${{ inputs.include_archived }}
+        INPUT_ONLY_REPOS: ${{ inputs.only_repos }}
+        INPUT_EXCLUDE_REPOS: ${{ inputs.exclude_repos }}
+        INPUT_STRAIGHT_TO_OTHER: ${{ inputs.straight_to_other }}
+        INPUT_IGNORE: ${{ inputs.ignore }}
+      run: |
+        chmod +x "${{ github.action_path }}/readme_stats"
+        RESULT=$("${{ github.action_path }}/readme_stats" \
+          --user "$INPUT_USER" \
+          --top-n "$INPUT_TOP_N" \
+          --include-orgs "$INPUT_INCLUDE_ORGS" \
+          --include-forks "$INPUT_INCLUDE_FORKS" \
+          --include-archived "$INPUT_INCLUDE_ARCHIVED" \
+          --only-repos "$INPUT_ONLY_REPOS" \
+          --exclude-repos "$INPUT_EXCLUDE_REPOS" \
+          --straight-to-other "$INPUT_STRAIGHT_TO_OTHER" \
+          --ignore "$INPUT_IGNORE")
+
+        {
+          echo "json<<EOF"
+          echo "$RESULT"
+          echo "EOF"
+        } >> "$GITHUB_OUTPUT"

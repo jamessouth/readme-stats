@@ -22,7 +22,7 @@
  (name readme-stats)
  (synopsis "Make a top-langs table for READMEs")
  (description "Make a top-langs table for READMEs")
- (depends ocaml dune cohttp-lwt-unix yojson)
+ (depends ocaml dune cohttp-lwt-unix tls-lwt yojson)
  (tags ("readme stats profile languages")))
 
 ; See the complete stanza docs at https://dune.readthedocs.io/en/stable/reference/dune-project/index.html

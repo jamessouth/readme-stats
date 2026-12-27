@@ -1,0 +1,18 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "arguments": [
+                "apple"
+            ],
+            "env": {
+                "CAML_LD_LIBRARY_PATH": "${workspaceFolder}/_build/default/readme-stats/lib:${workspaceFolder}/_opam/lib/stublibs"
+            },
+            "name": "OCaml earlybird (experimental)",
+            "type": "ocaml.earlybird",
+            "request": "launch",
+            "program": "${workspaceFolder}/_build/default/readme-stats/bin/main.bc",
+            "stopOnEntry": false
+        }
+    ]
+}
