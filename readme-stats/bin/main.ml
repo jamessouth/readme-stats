@@ -242,12 +242,25 @@ let scan_all_repos token user cfg tbl =
     in
     Lwt.return (Hashtbl.length seen_repos)
 
-let calc_pct bytes total =
-  if total = 0 then 0.0
+let calc_pct_json bytes total : Yojson.Safe.t =
+  if total = 0 then `Intlit "0"
   else
-    Float.round (float_of_int bytes /. float_of_int total *. 10000.0) /. 100.0
+    let hundredths =
+      Int.of_float
+        (Float.round (float_of_int bytes /. float_of_int total *. 10000.0))
+    in
+    let whole = hundredths / 100 in
+    let frac = hundredths mod 100 in
+    let lit =
+      if frac = 0 then string_of_int whole
+      else if frac mod 10 = 0 then Printf.sprintf "%d.%d" whole (frac / 10)
+      else Printf.sprintf "%d.%02d" whole frac
+    in
+    `Intlit lit
 
-let build_summary tbl top_n force_other_set total_repos =
+
+
+let build_summary tbl top_n force_other_set total_repos:Yojson.Safe.t =
   let all_langs = Hashtbl.to_seq tbl |> List.of_seq in
   let total_bytes = List.fold_left (fun acc (_, b) -> acc + b) 0 all_langs in
 
@@ -274,37 +287,26 @@ let build_summary tbl top_n force_other_set total_repos =
   in
   let other_bytes = List.fold_left (fun acc (_, b) -> acc + b) 0 all_other in
 
-  let top_json =
-    List.map
-      (fun (lang, bytes) ->
-        `Assoc
-          [
-            ("language", `String lang);
-            ("bytes", `Int bytes);
-            ("percentage", `Float (calc_pct bytes total_bytes));
-          ])
-      top_langs
+ let make_entry (lang, bytes) : Yojson.Safe.t =
+    `Assoc
+      [
+        ("language", `String lang);
+        ("bytes", `Int bytes);
+        ("percentage", calc_pct_json bytes total_bytes);
+      ]
   in
+
+  let top_json = List.map make_entry top_langs in
 
   let final_json =
     if other_bytes > 0 then
-      let breakdown_json =
-        List.map
-          (fun (lang, bytes) ->
-            `Assoc
-              [
-                ("language", `String lang);
-                ("bytes", `Int bytes);
-                ("percentage", `Float (calc_pct bytes total_bytes));
-              ])
-          all_other
-      in
+      let breakdown_json = List.map make_entry all_other in
       let other_entry =
         `Assoc
           [
             ("language", `String "Other");
             ("bytes", `Int other_bytes);
-            ("percentage", `Float (calc_pct other_bytes total_bytes));
+            ("percentage", calc_pct_json other_bytes total_bytes);
             ("breakdown", `List breakdown_json);
           ]
       in
@@ -378,7 +380,7 @@ let main () =
   let tbl = Hashtbl.create 32 in
   let* total_repos = scan_all_repos !token !user cfg tbl in
   let summary = build_summary tbl !top_n force_other_set total_repos in
-  print_endline (Yojson.Basic.pretty_to_string summary);
+  print_endline (Yojson.Safe.pretty_to_string summary);
   Lwt.return_unit
 
 
