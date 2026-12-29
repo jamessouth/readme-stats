@@ -41,7 +41,7 @@ type filter_config = {
   include_forks : bool;
   include_archived : bool;
   exclude_repos : string list; (* lowercase "owner/name" or "name" *)
-  only_repos : string list;    (* lowercase "owner/name" or "name"; empty = all *)
+  only_repos : string list; (* lowercase "owner/name" or "name"; empty = all *)
   ignore_langs : string list;
 }
 
@@ -52,9 +52,7 @@ let repo_allowed cfg full_name =
     | [ _; repo ] -> repo
     | _ -> lower_full
   in
-  let matches_list lst =
-    List.mem lower_full lst || List.mem short_name lst
-  in
+  let matches_list lst = List.mem lower_full lst || List.mem short_name lst in
   let pass_only = cfg.only_repos = [] || matches_list cfg.only_repos in
   let pass_exclude = not (matches_list cfg.exclude_repos) in
   pass_only && pass_exclude
@@ -82,19 +80,19 @@ let repo_connection_fields =
   |}
 
 (* Paginate through a GraphQL repository connection and accumulate language bytes *)
-let collect_repo_connection token cfg tbl seen_repos build_query base_vars extract_conn =
+let collect_repo_connection token cfg tbl seen_repos build_query base_vars
+    extract_conn =
   let open Yojson.Basic.Util in
   let rec loop cursor =
-    let cursor_json =
-      match cursor with Some c -> `String c | None -> `Null
-    in
+    let cursor_json = match cursor with Some c -> `String c | None -> `Null in
     let vars = `Assoc (("cursor", cursor_json) :: base_vars) in
     let* json = github_graphql token (build_query ()) vars in
-    let* () = (match json |> member "errors" with
-    | `List (err :: _) ->
-        let msg = err |> member "message" |> to_string in
-        Lwt.fail_with ("GraphQL error: " ^ msg)
-    | _ -> Lwt.return_unit)
+    let* () =
+      match json |> member "errors" with
+      | `List (err :: _) ->
+          let msg = err |> member "message" |> to_string in
+          Lwt.fail_with ("GraphQL error: " ^ msg)
+      | _ -> Lwt.return_unit
     in
     let conn = extract_conn json in
     let nodes = conn |> member "nodes" |> to_list in
@@ -107,8 +105,7 @@ let collect_repo_connection token cfg tbl seen_repos build_query base_vars extra
           let fork_ok = cfg.include_forks || not is_fork in
           let arch_ok = cfg.include_archived || not is_archived in
           if
-            fork_ok && arch_ok
-            && repo_allowed cfg full_name
+            fork_ok && arch_ok && repo_allowed cfg full_name
             && not (Hashtbl.mem seen_repos full_name)
           then (
             Hashtbl.add seen_repos full_name ();
@@ -122,11 +119,11 @@ let collect_repo_connection token cfg tbl seen_repos build_query base_vars extra
                   edge |> member "node" |> member "name" |> to_string
                 in
                 let key = String.lowercase_ascii lang in
-                if not (List.mem key cfg.ignore_langs) then (
+                if not (List.mem key cfg.ignore_langs) then
                   let cur =
                     Option.value (Hashtbl.find_opt tbl lang) ~default:0
                   in
-                  Hashtbl.replace tbl lang (cur + size)))
+                  Hashtbl.replace tbl lang (cur + size))
               edges))
       nodes;
     let page_info = conn |> member "pageInfo" in
@@ -155,7 +152,10 @@ let fetch_public_orgs token user =
   in
   let* json = github_graphql token query (`Assoc [ ("user", `String user) ]) in
   let open Yojson.Basic.Util in
-  match json |> member "data" |> member "user" |> member "organizations" |> member "nodes" with
+  match
+    json |> member "data" |> member "user" |> member "organizations"
+    |> member "nodes"
+  with
   | `List nodes ->
       Lwt.return
         (nodes
@@ -184,7 +184,8 @@ let scan_all_repos token user cfg tbl =
         affiliations repo_connection_fields
     in
     let extract json =
-      Yojson.Basic.Util.(json |> member "data" |> member "viewer" |> member "repositories")
+      Yojson.Basic.Util.(
+        json |> member "data" |> member "viewer" |> member "repositories")
     in
     let* () =
       collect_repo_connection token cfg tbl seen_repos build_query [] extract
@@ -205,7 +206,8 @@ let scan_all_repos token user cfg tbl =
         repo_connection_fields
     in
     let extract_user json =
-      Yojson.Basic.Util.(json |> member "data" |> member "user" |> member "repositories")
+      Yojson.Basic.Util.(
+        json |> member "data" |> member "user" |> member "repositories")
     in
     let* () =
       collect_repo_connection token cfg tbl seen_repos build_user_query
@@ -233,7 +235,8 @@ let scan_all_repos token user cfg tbl =
             in
             let extract_org json =
               Yojson.Basic.Util.(
-                json |> member "data" |> member "organization" |> member "repositories")
+                json |> member "data" |> member "organization"
+                |> member "repositories")
             in
             collect_repo_connection token cfg tbl seen_repos build_org_query
               [ ("org", `String org) ]
@@ -242,7 +245,7 @@ let scan_all_repos token user cfg tbl =
     in
     Lwt.return (Hashtbl.length seen_repos)
 
-let calc_pct_json bytes total : Yojson.Safe.t =
+let calc_pct_json bytes total =
   if total = 0 then `Intlit "0"
   else
     let hundredths =
@@ -258,9 +261,10 @@ let calc_pct_json bytes total : Yojson.Safe.t =
     in
     `Intlit lit
 
+let format_int num =
+  String.replace_all ~sub:"_" ~by:"," (Printf.sprintf "%#d" num)
 
-
-let build_summary tbl top_n force_other_set total_repos:Yojson.Safe.t =
+let build_summary tbl top_n force_other_set total_repos =
   let all_langs = Hashtbl.to_seq tbl |> List.of_seq in
   let total_bytes = List.fold_left (fun acc (_, b) -> acc + b) 0 all_langs in
 
@@ -276,7 +280,8 @@ let build_summary tbl top_n force_other_set total_repos:Yojson.Safe.t =
   let rec split n lst top_acc overflow_acc =
     match lst with
     | [] -> (List.rev top_acc, overflow_acc)
-    | item :: rest when n > 0 -> split (n - 1) rest (item :: top_acc) overflow_acc
+    | item :: rest when n > 0 ->
+        split (n - 1) rest (item :: top_acc) overflow_acc
     | item :: rest -> split 0 rest top_acc (item :: overflow_acc)
   in
   let top_langs, overflow_langs = split top_n sorted_candidates [] [] in
@@ -287,11 +292,11 @@ let build_summary tbl top_n force_other_set total_repos:Yojson.Safe.t =
   in
   let other_bytes = List.fold_left (fun acc (_, b) -> acc + b) 0 all_other in
 
- let make_entry (lang, bytes) : Yojson.Safe.t =
+  let make_entry (lang, bytes) =
     `Assoc
       [
         ("language", `String lang);
-        ("bytes", `Int bytes);
+        ("bytes", `String (format_int bytes));
         ("percentage", calc_pct_json bytes total_bytes);
       ]
   in
@@ -305,7 +310,7 @@ let build_summary tbl top_n force_other_set total_repos:Yojson.Safe.t =
         `Assoc
           [
             ("language", `String "Other");
-            ("bytes", `Int other_bytes);
+            ("bytes", `String (format_int other_bytes));
             ("percentage", calc_pct_json other_bytes total_bytes);
             ("breakdown", `List breakdown_json);
           ]
@@ -316,8 +321,8 @@ let build_summary tbl top_n force_other_set total_repos:Yojson.Safe.t =
 
   `Assoc
     [
-      ("total_repos_scanned", `Int total_repos);
-      ("total_bytes", `Int total_bytes);
+      ("total_repos_analyzed", `String (format_int total_repos));
+      ("total_bytes", `String (format_int total_bytes));
       ("languages", `List final_json);
     ]
 
@@ -340,29 +345,51 @@ let main () =
   let force_other_raw = ref "" in
   let ignore_langs_raw = ref "" in
 
-  let speclist = Arg.align 
-    [
-      ("--user", Arg.Set_string user, " GitHub username (required)");
-      ("--token", Arg.Set_string token, " GitHub token (defaults to $GITHUB_TOKEN)");
-      ("--top-n", Arg.Set_int top_n, " Number of top languages to display (default: 5)");
-      ("--include-orgs", Arg.Bool (fun b -> include_orgs := b), " Include organization repositories (true/false)");
-      ("--include-forks", Arg.Bool (fun b -> include_forks := b), " Include forked repositories (true/false)");
-      ("--include-archived", Arg.Bool (fun b -> include_archived := b), " Include archived repositories (true/false)");
-      ("--only-repos", Arg.Set_string only_repos_raw, " Comma-separated whitelist of repos");
-      ("--exclude-repos", Arg.Set_string exclude_repos_raw, " Comma-separated blacklist of repos");
-      ("--straight-to-other", Arg.Set_string force_other_raw, " Comma-separated languages forced into Other");
-      ("--ignore", Arg.Set_string ignore_langs_raw, " Comma-separated languages to exclude completely");
-    ]
+  let speclist =
+    Arg.align
+      [
+        ("--user", Arg.Set_string user, " GitHub username (required)");
+        ( "--token",
+          Arg.Set_string token,
+          " GitHub token (defaults to $GITHUB_TOKEN)" );
+        ( "--top-n",
+          Arg.Set_int top_n,
+          " Number of top languages to display (default: 5)" );
+        ( "--include-orgs",
+          Arg.Bool (fun b -> include_orgs := b),
+          " Include organization repositories (true/false)" );
+        ( "--include-forks",
+          Arg.Bool (fun b -> include_forks := b),
+          " Include forked repositories (true/false)" );
+        ( "--include-archived",
+          Arg.Bool (fun b -> include_archived := b),
+          " Include archived repositories (true/false)" );
+        ( "--only-repos",
+          Arg.Set_string only_repos_raw,
+          " Comma-separated whitelist of repos" );
+        ( "--exclude-repos",
+          Arg.Set_string exclude_repos_raw,
+          " Comma-separated blacklist of repos" );
+        ( "--straight-to-other",
+          Arg.Set_string force_other_raw,
+          " Comma-separated languages forced into Other" );
+        ( "--ignore",
+          Arg.Set_string ignore_langs_raw,
+          " Comma-separated languages to exclude completely" );
+      ]
   in
   let usage_msg = "Usage: readme-stats --user <username> [options]" in
-  Arg.parse speclist (fun anon -> raise (Arg.Bad ("Unexpected argument: " ^ anon))) usage_msg;
+  Arg.parse speclist
+    (fun anon -> raise (Arg.Bad ("Unexpected argument: " ^ anon)))
+    usage_msg;
 
   if !user = "" then (
     prerr_endline "Error: --user is required";
     Arg.usage speclist usage_msg;
     exit 1);
   if !token = "" then (
-    prerr_endline "Error: --token or GITHUB_TOKEN environment variable is required";
+    prerr_endline
+      "Error: --token or GITHUB_TOKEN environment variable is required";
     exit 1);
 
   let cfg =
@@ -382,6 +409,5 @@ let main () =
   let summary = build_summary tbl !top_n force_other_set total_repos in
   print_endline (Yojson.Safe.pretty_to_string summary);
   Lwt.return_unit
-
 
 let () = Lwt_main.run (main ())
