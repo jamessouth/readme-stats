@@ -24,6 +24,7 @@ let repo_connection_fields =
         edges {
           size
           node {
+            color
             name
           }
         }
@@ -258,7 +259,10 @@ let scan_all_repos token user cfg tbl =
 
 let build_summary tbl top_n force_other_set total_repos =
   let all_langs = Hashtbl.to_seq tbl |> List.of_seq in
+
+  (* List.iter (fun (a, b) -> print_endline (a ^ " " ^ string_of_int b)) all_langs; *)
   let total_bytes = List.fold_left (fun acc (_, b) -> acc + b) 0 all_langs in
+  let total_langs = List.fold_left (fun acc _ -> succ acc) 0 all_langs in
   let forced_other, candidates =
     List.partition
       (fun (lang, _) -> List.mem (String.lowercase_ascii lang) force_other_set)
@@ -306,7 +310,8 @@ let build_summary tbl top_n force_other_set total_repos =
   in
   `Assoc
     [
-      ("total_repos_analyzed", `String (format_int total_repos));
+      ("total_repos", `String (format_int total_repos));
       ("total_bytes", `String (format_int total_bytes));
+      ("total_langs", `String (format_int total_langs));
       ("languages", `List final_json);
     ]
