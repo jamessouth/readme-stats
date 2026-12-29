@@ -1,7 +1,5 @@
 open Lwt.Syntax
 
-let graphql_endpoint = "https://api.github.com/graphql"
-
 (* Execute a GraphQL POST request and return parsed Yojson *)
 let github_graphql token query variables =
   let headers =
@@ -18,7 +16,8 @@ let github_graphql token query variables =
   in
   let body = Cohttp_lwt.Body.of_string payload in
   let* resp, resp_body =
-    Cohttp_lwt_unix.Client.post ~headers ~body (Uri.of_string graphql_endpoint)
+    Cohttp_lwt_unix.Client.post ~headers ~body
+      (Uri.of_string "https://api.github.com/graphql")
   in
   let status = Cohttp.Response.status resp |> Cohttp.Code.code_of_status in
   let* body_str = Cohttp_lwt.Body.to_string resp_body in
@@ -252,14 +251,7 @@ let calc_pct_json bytes total =
       Int.of_float
         (Float.round (float_of_int bytes /. float_of_int total *. 10000.0))
     in
-    let whole = hundredths / 100 in
-    let frac = hundredths mod 100 in
-    let lit =
-      if frac = 0 then string_of_int whole
-      else if frac mod 10 = 0 then Printf.sprintf "%d.%d" whole (frac / 10)
-      else Printf.sprintf "%d.%02d" whole frac
-    in
-    `Intlit lit
+    `Intlit (Printf.sprintf "%d.%02d" (hundredths / 100) (hundredths mod 100))
 
 let format_int num =
   String.replace_all ~sub:"_" ~by:"," (Printf.sprintf "%#d" num)
