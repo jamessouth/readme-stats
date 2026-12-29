@@ -3,7 +3,7 @@
   (:standard -g -w +a -w -3 -w -4 -w -42 -w -44 -w -49 -w -70 -warn-error +a))
  (ocamlopt_flags
   (:standard -g -w +a -w -3 -w -4 -w -42 -w -44 -w -49 -w -70 -warn-error +a))
- (libraries readme_stats cohttp-lwt-unix tls-lwt yojson)
+ (libraries readme_stats)
  (modes native)
  (modules main)
  (name main)
