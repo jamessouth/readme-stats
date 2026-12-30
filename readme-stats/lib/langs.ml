@@ -9,6 +9,8 @@ type filter_config = {
   ignore_langs : string list;
 }
 
+let otherColor = "#123456"
+
 (* Shared GraphQL fragment for repository fields and language edges *)
 let repo_connection_fields =
   {|
@@ -127,15 +129,21 @@ let collect_repo_connection token cfg tbl seen_repos build_query base_vars
             List.iter
               (fun edge ->
                 let size = edge |> member "size" |> to_int in
+                let color =
+                  edge |> member "node" |> member "color" |> to_string_option
+                  |> Option.value ~default:otherColor
+                in
                 let lang =
                   edge |> member "node" |> member "name" |> to_string
                 in
                 let key = String.lowercase_ascii lang in
                 if not (List.mem key cfg.ignore_langs) then
-                  let cur =
-                    Option.value (Hashtbl.find_opt tbl lang) ~default:0
+                  let cur, _ =
+                    Option.value
+                      (Hashtbl.find_opt tbl lang)
+                      ~default:(0, otherColor)
                   in
-                  Hashtbl.replace tbl lang (cur + size))
+                  Hashtbl.replace tbl lang (cur + size, color))
               edges))
       nodes;
     let page_info = conn |> member "pageInfo" in
@@ -258,18 +266,23 @@ let scan_all_repos token user cfg tbl =
     Lwt.return (Hashtbl.length seen_repos)
 
 let build_summary tbl top_n force_other_set total_repos =
-  let all_langs = Hashtbl.to_seq tbl |> List.of_seq in
+  let all_langs =
+    Hashtbl.to_seq tbl
+    |> Seq.map (fun (lang, (bytes, color)) -> (lang, bytes, color))
+    |> List.of_seq
+  in
 
   (* List.iter (fun (a, b) -> print_endline (a ^ " " ^ string_of_int b)) all_langs; *)
-  let total_bytes = List.fold_left (fun acc (_, b) -> acc + b) 0 all_langs in
+  let total_bytes = List.fold_left (fun acc (_, b, _) -> acc + b) 0 all_langs in
   let total_langs = List.fold_left (fun acc _ -> succ acc) 0 all_langs in
   let forced_other, candidates =
     List.partition
-      (fun (lang, _) -> List.mem (String.lowercase_ascii lang) force_other_set)
+      (fun (lang, _, _) ->
+        List.mem (String.lowercase_ascii lang) force_other_set)
       all_langs
   in
   let sorted_candidates =
-    List.sort (fun (_, a) (_, b) -> compare b a) candidates
+    List.sort (fun (_, a, _) (_, b, _) -> compare b a) candidates
   in
   let rec split n lst top_acc overflow_acc =
     match lst with
@@ -281,13 +294,14 @@ let build_summary tbl top_n force_other_set total_repos =
   let top_langs, overflow_langs = split top_n sorted_candidates [] [] in
   let all_other =
     overflow_langs @ forced_other
-    |> List.sort (fun (_, a) (_, b) -> compare b a)
+    |> List.sort (fun (_, a, _) (_, b, _) -> compare b a)
   in
-  let other_bytes = List.fold_left (fun acc (_, b) -> acc + b) 0 all_other in
-  let make_entry (lang, bytes) =
+  let other_bytes = List.fold_left (fun acc (_, b, _) -> acc + b) 0 all_other in
+  let make_entry (lang, bytes, color) =
     `Assoc
       [
         ("language", `String lang);
+        ("color", `String color);
         ("bytes", `String (format_int bytes));
         ("percentage", calc_pct_json bytes total_bytes);
       ]
@@ -300,6 +314,7 @@ let build_summary tbl top_n force_other_set total_repos =
         `Assoc
           [
             ("language", `String "Other");
+            ("color", `String otherColor);
             ("bytes", `String (format_int other_bytes));
             ("percentage", calc_pct_json other_bytes total_bytes);
             ("breakdown", `List breakdown_json);
